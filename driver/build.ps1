@@ -16,7 +16,14 @@ $bin = "$kit\bin\$ver"
 
 function Run($exe) { & $exe @args; if ($LASTEXITCODE -ne 0) { throw "$(Split-Path $exe -Leaf) failed with exit code $LASTEXITCODE" } }
 
-Run $msbuild MagicFnDriver.vcxproj /nologo /v:m /p:Configuration=Release /p:Platform=x64
+# A WDK older than Visual Studio ships no build-task assembly for it (WDK 26100 has 17.0 only, VS 2026 is 18.0):
+# then build with the newest one the WDK has.
+$vsVersion = '{0}.0' -f ([version](& $vswhere -latest -requires Component.Microsoft.Windows.DriverKit -property installationVersion)).Major
+$tasks = Get-ChildItem "$kit\build\*\bin\Microsoft.DriverKit.Build.Tasks.*.0.dll" | Where-Object Name -match 'Tasks\.(\d+\.0)\.dll' | ForEach-Object { $Matches[1] } | Sort-Object { [double]$_ } -Unique
+$vsOverride = @()
+if ($tasks -and $tasks -notcontains $vsVersion) { $vsOverride = @("/p:VisualStudioVersion=$($tasks | Select-Object -Last 1)") }
+
+Run $msbuild MagicFnDriver.vcxproj /nologo /v:m /p:Configuration=Release /p:Platform=x64 @vsOverride
 
 Remove-Item package -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory package | Out-Null

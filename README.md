@@ -2,7 +2,7 @@
 
 The Fn key, the whole top row, brightness and the Lock button for the Apple Magic Keyboard on Windows — with its own user-mode driver and one tray program.
 
-Tested on a Magic Keyboard with Touch ID, USB-C (`VID_05AC` `PID_0321`) over a cable, Windows 11 23H2, external monitor on DisplayPort.
+Tested on a Magic Keyboard with Touch ID, USB-C (`VID_05AC` `PID_0321`) over a cable, Windows 11 23H2, external monitor on DisplayPort. Also works on the Magic Keyboard without Touch ID, USB-C (`PID_0320`, no `MI_02` interface), tested on Windows 10 22H2.
 
 > [!WARNING]
 > **This driver sees every key you press on this keyboard, passwords included.** That is unavoidable for a keyboard driver: MagicFnDriver replaces the standard Windows one, so every keystroke passes through it, and it rewrites some of them to make the Fn layer work.
@@ -130,7 +130,7 @@ Installing MagicFnDriver adds the `MagicFn driver signing` certificate to the tr
 
 ### Giving the driver to someone else
 
-A folder with `MagicFn.exe`, `MagicFnSetup.exe` and `driver\package` (four files: `.inf`, `.cat`, `.dll`, `.cer`) is enough. The recipient needs neither Visual Studio nor the WDK. The private key of the certificate stays in the store of whoever built the package and is not part of the folder. The driver is made for `PID_0321` and a cable.
+A folder with `MagicFn.exe`, `MagicFnSetup.exe` and `driver\package` (four files: `.inf`, `.cat`, `.dll`, `.cer`) is enough. The recipient needs neither Visual Studio nor the WDK. The private key of the certificate stays in the store of whoever built the package and is not part of the folder. The driver is made for `PID_0321` and `PID_0320` over a cable.
 
 ## Settings
 
@@ -212,7 +212,7 @@ Over Bluetooth the keyboard works as a plain one, without Fn. MagicFnDriver is a
 
 ## Other keyboard models
 
-MagicFnDriver is bound to `USB\VID_05AC&PID_0321&MI_01` in `driver\MagicFnDriver.inx` and expects a 10-byte report: Fn is bit `0x02`, the Lock button is bit `0x04` of the last byte. It has not been tested on other models. For Apple's driver the model number is the `Pid` constant in `MagicFnSetup.cs`.
+MagicFnDriver is bound to `USB\VID_05AC&PID_0321&MI_01` and `USB\VID_05AC&PID_0320&MI_01` in `driver\MagicFnDriver.inx` and expects a 10-byte report: Fn is bit `0x02` of the last byte, and the Lock button is bit `0x04` (what the Touch ID model sends) or `0x08` (AL Terminal Lock in the report descriptor). Other models have not been tested. The installer's model numbers are the `Pids` array in `MagicFnSetup.cs`.
 
 ## License
 
