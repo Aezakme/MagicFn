@@ -22,15 +22,14 @@ using Microsoft.Win32;
 
 static class MagicFnSetup
 {
-    const string Pid = "0321";                                   // Magic Keyboard USB-C; see README for other models
+    // Magic Keyboard USB-C: 0321 with Touch ID, 0320 without; see README for other models
+    static readonly string[] Pids = { "0321", "0320" };
 
     // First table byte is the keyboard type: 2 = external, corded. Type 1 (built-in) would drop the media-key collection.
     class Transport { public string Name, Enumerator, HardwareId, InfPrefix, TableName; public byte[] TableEntry; }
-    static readonly Transport[] Transports =
-    {
-        new Transport { Name = "cable", Enumerator = "USB", HardwareId = @"USB\VID_05AC&PID_" + Pid + "&MI_01", InfPrefix = @"USB\VID_05AC",
-                        TableName = "VID_05AC&PID_" + Pid, TableEntry = new byte[] { 2, 0, 0, 1, 1 } },
-    };
+    static readonly Transport[] Transports = Array.ConvertAll(Pids, pid =>
+        new Transport { Name = "cable " + pid, Enumerator = "USB", HardwareId = @"USB\VID_05AC&PID_" + pid + "&MI_01", InfPrefix = @"USB\VID_05AC",
+                        TableName = "VID_05AC&PID_" + pid, TableEntry = new byte[] { 2, 0, 0, 1, 1 } });
 
     [StructLayout(LayoutKind.Sequential)]
     struct SP_DEVINFO_DATA { public uint cbSize; public Guid ClassGuid; public uint DevInst; public IntPtr Reserved; }

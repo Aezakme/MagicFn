@@ -1,4 +1,5 @@
-// UMDF2 HID minidriver for the keyboard interface (MI_01) of the Magic Keyboard with Touch ID, USB-C (05AC:0321).
+// UMDF2 HID minidriver for the keyboard interface (MI_01) of the Magic Keyboard, USB-C, with Touch ID
+// (05AC:0321) and without (05AC:0320).
 // It replaces hidusb: reads the interface through the UMDF native USB dispatcher and hands the reports to HIDClass
 // through mshidumdf, which sits above as an upper filter.
 // On the way it does what Apple's Boot Camp driver KeyMagic2 does for an external keyboard (Fn layer, media keys),
@@ -40,7 +41,9 @@ typedef struct { ULONG Size; USHORT VendorID, ProductID, VersionNumber, Reserved
 C_ASSERT(sizeof(HID_DESCRIPTOR) == 9);
 C_ASSERT(sizeof(HID_DEVICE_ATTRIBUTES) == 32);
 
-// Keyboard report: [0] id=1, [1] modifiers, [2] reserved, [3..8] keys, [9] bits: 0 Eject, 1 Fn, 2 Lock
+// Keyboard report: [0] id=1, [1] modifiers, [2] reserved, [3..8] keys, [9] bits: 0 Eject, 1 Fn, 2 Menu, 3 AL Terminal Lock.
+// The Touch ID model (0321) sends its Lock button as bit 2; the descriptor of both models, and so presumably the
+// plain model (0320), puts AL Terminal Lock at bit 3. Either bit counts as the Lock button.
 #define KEYBOARD_REPORT_ID 1
 #define KEYBOARD_REPORT_LEN 10
 #define KEYBOARD_MODIFIERS 1
@@ -48,7 +51,7 @@ C_ASSERT(sizeof(HID_DEVICE_ATTRIBUTES) == 32);
 #define KEYS_LAST 8
 #define KEYBOARD_BUTTONS 9
 #define FN_BIT 0x02
-#define LOCK_BIT 0x04
+#define LOCK_BIT (0x04 | 0x08)
 #define LEFT_CTRL 0x01
 #define LEFT_SHIFT 0x02
 #define LEFT_ALT 0x04
